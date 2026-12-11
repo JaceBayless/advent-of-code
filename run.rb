@@ -198,6 +198,31 @@ module Runner
     fetch_example(year, day, dir)
     fetch_input(year, day, dir)
   end
+
+  # ---- Listing -------------------------------------------------------------
+
+  def solved?(file)
+    File.exist?("#{file}.benchmark") || (File.exist?(file) && File.read(file) != TEMPLATE)
+  end
+
+  def benchmark(file)
+    seconds = File.exist?("#{file}.benchmark") && File.read("#{file}.benchmark")[/[\d.]+(?= seconds)/]
+    seconds ? duration(seconds.to_f) : "-"
+  end
+
+  def list
+    days = Dir[File.join(ROOT, "[0-9][0-9][0-9][0-9]", "day_[0-9][0-9]")].sort
+    days.group_by { |dir| File.basename(File.dirname(dir)) }.each do |year, dirs|
+      solved = dirs.select { |dir| %w[a b].any? { |p| solved?(File.join(dir, "part_#{p}.rb")) } }
+      next if solved.empty?
+
+      puts "\e[1m#{year}\e[0m"
+      solved.each do |dir|
+        times = %w[a b].map { |p| format("%s: %-8s", p, benchmark(File.join(dir, "part_#{p}.rb"))) }
+        puts "  Day #{dir[/\d+\z/]}  #{times.join("  ")}".rstrip
+      end
+    end
+  end
 end
 
 # ---- CLI -------------------------------------------------------------------
@@ -209,6 +234,7 @@ parser = OptionParser.new do |opts|
       ruby run.rb [TARGET] [options]     Run a solution (watches for changes by default)
       ruby run.rb new [YEAR] [DAY]       Scaffold a day (defaults to today) and fetch input
       ruby run.rb fetch [YEAR] [DAY]     Download input for an existing day
+      ruby run.rb list                   List solved days with saved benchmark times
 
     TARGET is one of:
       (nothing)          latest day, latest part
@@ -234,6 +260,8 @@ when "new", "fetch"
   else
     Runner.fetch_input(year, day, Runner.day_dir(year, day))
   end
+when "list"
+  Runner.list
 else
   file = Runner.resolve_target(args)
   if options[:watch]

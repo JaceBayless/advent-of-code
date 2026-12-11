@@ -15,6 +15,7 @@ mkdir -p ~/.config/aoc && pbpaste > ~/.config/aoc/session   # or export AOC_SESS
 ```sh
 ruby run.rb new              # scaffold today's puzzle (or: ruby run.rb new 2026 1)
 ruby run.rb fetch 2026 1     # download input.txt for an existing day
+ruby run.rb list             # solved days per year with their saved benchmark times
 
 ruby run.rb                  # watch + run the latest day (part b once you've started it)
 ruby run.rb -t               # ...against input_test.txt
@@ -29,7 +30,8 @@ In watch mode the solution reruns whenever a `.rb`/`.txt` file in the day direct
 Keys: `enter` rerun, `t` toggle test input, `a`/`b` switch part, `q` quit.
 
 Each run happens in a forked process, so state doesn't leak between runs and a crash doesn't kill the watcher.
-Timings from real-input runs are saved to `part_X.rb.benchmark`.
+Timings from real-input runs are saved to `part_X.rb.benchmark`; `list` shows them, with `-` for parts that have none.
+A day counts as solved if a part file has changed from the template or has a benchmark.
 
 ## Input
 
